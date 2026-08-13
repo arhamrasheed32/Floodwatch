@@ -1,137 +1,174 @@
 import React, { useState } from 'react';
-import { Search, Filter, ArrowUpDown, MapPin, ArrowRight } from 'lucide-react';
+import { Search, TrendingUp, TrendingDown, Minus, ArrowRight } from 'lucide-react';
+
+function TrendIcon({ trend }) {
+  if (trend === 'RISING')  return <TrendingUp  size={12} color="var(--red)"   />;
+  if (trend === 'FALLING') return <TrendingDown size={12} color="var(--green)" />;
+  return <Minus size={12} color="var(--text-tertiary)" />;
+}
+
+const STATUS_OPTIONS = ['All', 'Critical', 'Warning', 'Watch', 'Safe'];
+const SORT_OPTIONS   = [
+  { value: 'riskScore',   label: 'Risk score'   },
+  { value: 'waterLevel',  label: 'Water level'  },
+  { value: 'name',        label: 'Name'          },
+];
 
 export default function LocationsView({ processedLocations, onSelectLocation, onNavigate }) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [sortBy, setSortBy] = useState('riskScore'); // riskScore, waterLevel, name
+  const [search, setSearch]       = useState('');
+  const [statusFilter, setStatus] = useState('All');
+  const [sortBy, setSort]         = useState('riskScore');
 
-  // Filter & Search logic
-  const filtered = processedLocations.filter(loc => {
-    const matchesSearch = loc.name.toLowerCase().includes(searchTerm.toLowerCase()) || loc.zone.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || loc.risk.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  // Sort logic
-  const sorted = [...filtered].sort((a, b) => {
-    if (sortBy === 'riskScore') return b.risk.riskScore - a.risk.riskScore;
-    if (sortBy === 'waterLevel') return b.currentReading.water_level - a.currentReading.water_level;
-    return a.name.localeCompare(b.name);
-  });
+  const filtered = processedLocations
+    .filter(loc => {
+      const matchSearch = loc.name.toLowerCase().includes(search.toLowerCase()) ||
+                          loc.zone.toLowerCase().includes(search.toLowerCase());
+      const matchStatus = statusFilter === 'All' ||
+                          loc.risk.status === statusFilter.toUpperCase();
+      return matchSearch && matchStatus;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'riskScore')  return b.risk.riskScore - a.risk.riskScore;
+      if (sortBy === 'waterLevel') return b.currentReading.water_level - a.currentReading.water_level;
+      return a.name.localeCompare(b.name);
+    });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      
-      {/* Header & Controls */}
-      <div className="glass-panel" style={{ padding: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff', margin: 0 }}>
-              📍 Monitored River Basin Locations Directory
-            </h3>
-            <p style={{ fontSize: '0.82rem', color: '#94A3B8', marginTop: '2px' }}>
-              Real-time telemetry tabular breakdown across all monitored river channels
-            </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+
+      {/* Controls */}
+      <div className="card" style={{ padding: '14px 18px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {/* Search */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            padding: '7px 12px', borderRadius: '8px',
+            border: '1px solid var(--border)', background: 'var(--bg-overlay)',
+            flex: 1, minWidth: '180px', maxWidth: '280px'
+          }}>
+            <Search size={13} color="var(--text-tertiary)" />
+            <input
+              type="text"
+              placeholder="Search zone or location…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{
+                background: 'transparent', border: 'none', outline: 'none',
+                fontFamily: 'var(--font)', fontSize: '13px',
+                color: 'var(--text-primary)', width: '100%'
+              }}
+            />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {/* Search Input */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(15, 23, 42, 0.8)', padding: '6px 12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <Search size={14} color="#94A3B8" />
-              <input 
-                type="text" 
-                placeholder="Search location or zone..." 
-                value={searchTerm} 
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: '0.82rem', width: '180px' }}
-              />
-            </div>
+          {/* Status filter */}
+          <select
+            value={statusFilter}
+            onChange={e => setStatus(e.target.value)}
+            style={{
+              padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)',
+              background: 'var(--bg-overlay)', color: 'var(--text-primary)',
+              fontFamily: 'var(--font)', fontSize: '13px', outline: 'none', cursor: 'pointer'
+            }}
+          >
+            {STATUS_OPTIONS.map(o => <option key={o} value={o}>{o === 'All' ? 'All statuses' : o}</option>)}
+          </select>
 
-            {/* Filter Dropdown */}
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', border: '1px solid rgba(255,255,255,0.08)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.82rem', outline: 'none' }}
-            >
-              <option value="ALL">All Risk Levels</option>
-              <option value="CRITICAL">Critical Only</option>
-              <option value="WARNING">Warning Only</option>
-              <option value="WATCH">Watch Only</option>
-              <option value="SAFE">Safe Only</option>
-            </select>
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={e => setSort(e.target.value)}
+            style={{
+              padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border)',
+              background: 'var(--bg-overlay)', color: 'var(--text-primary)',
+              fontFamily: 'var(--font)', fontSize: '13px', outline: 'none', cursor: 'pointer'
+            }}
+          >
+            {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>Sort: {o.label}</option>)}
+          </select>
 
-            {/* Sort Selector */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', border: '1px solid rgba(255,255,255,0.08)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.82rem', outline: 'none' }}
-            >
-              <option value="riskScore">Sort by Risk Score</option>
-              <option value="waterLevel">Sort by Water Level</option>
-              <option value="name">Sort by Name</option>
-            </select>
-          </div>
+          <span style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginLeft: 'auto' }}>
+            {filtered.length} zone{filtered.length !== 1 ? 's' : ''}
+          </span>
         </div>
       </div>
 
-      {/* Locations Data Table */}
-      <div className="glass-panel" style={{ padding: '0', overflow: 'hidden' }}>
+      {/* Table */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ background: 'rgba(15, 23, 42, 0.8)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', color: '#94A3B8', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                <th style={{ padding: '14px 20px' }}>Location & Zone</th>
-                <th style={{ padding: '14px 20px' }}>Water Level (m)</th>
-                <th style={{ padding: '14px 20px' }}>Rainfall (mm/hr)</th>
-                <th style={{ padding: '14px 20px' }}>River Flow (m³/s)</th>
-                <th style={{ padding: '14px 20px' }}>Risk Score</th>
-                <th style={{ padding: '14px 20px' }}>Trend</th>
-                <th style={{ padding: '14px 20px' }}>Status</th>
-                <th style={{ padding: '14px 20px', textAlign: 'right' }}>Actions</th>
+              <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                {['Zone', 'Water level', 'Rainfall', 'River flow', 'Risk score', 'Trend', 'Status', ''].map(h => (
+                  <th
+                    key={h}
+                    style={{
+                      padding: '11px 16px', textAlign: 'left',
+                      fontSize: '11px', fontWeight: 600, color: 'var(--text-tertiary)',
+                      letterSpacing: '0.03em', background: 'var(--bg-overlay)',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {sorted.map(loc => {
-                const reading = loc.currentReading;
+              {filtered.map((loc, i) => {
+                const r = loc.currentReading;
                 const risk = loc.risk;
-
                 return (
-                  <tr key={loc.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)', transition: 'background 0.2s ease' }} className="table-row-hover">
-                    <td style={{ padding: '16px 20px' }}>
-                      <strong style={{ color: '#fff', display: 'block', fontSize: '0.92rem' }}>{loc.zone}</strong>
-                      <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>{loc.name}</span>
+                  <tr
+                    key={loc.id}
+                    style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none', transition: 'background 0.1s ease' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(128,128,128,0.03)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <td style={{ padding: '13px 16px', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: risk.color, flexShrink: 0 }} />
+                        <div>
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{loc.zone}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{loc.name}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td style={{ padding: '16px 20px', fontWeight: 700, color: '#fff' }}>
-                      {reading.water_level.toFixed(2)} m <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 400 }}>(Safe: {loc.warning_level}m)</span>
+                    <td style={{ padding: '13px 16px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      {r.water_level.toFixed(2)} m
+                      <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', fontWeight: 400 }}>
+                        Limit {loc.critical_level} m
+                      </div>
                     </td>
-                    <td style={{ padding: '16px 20px', color: '#A855F7', fontWeight: 700 }}>
-                      {Math.round(reading.rainfall)} mm/hr
+                    <td style={{ padding: '13px 16px', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      {Math.round(r.rainfall)} mm/hr
                     </td>
-                    <td style={{ padding: '16px 20px', color: '#3B82F6', fontWeight: 700 }}>
-                      {Math.round(reading.river_flow)} m³/s
+                    <td style={{ padding: '13px 16px', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      {Math.round(r.river_flow)} m³/s
                     </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <strong style={{ fontSize: '1.1rem', color: risk.color }}>{risk.riskScore}</strong> / 100
+                    <td style={{ padding: '13px 16px', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '48px', height: '4px', background: 'var(--border)', borderRadius: '99px', overflow: 'hidden' }}>
+                          <div style={{ width: `${risk.riskScore}%`, height: '100%', background: risk.color, borderRadius: '99px' }} />
+                        </div>
+                        <strong style={{ color: risk.color }}>{risk.riskScore}</strong>
+                      </div>
                     </td>
-                    <td style={{ padding: '16px 20px', fontWeight: 700, color: risk.trend === 'RISING' ? '#EF4444' : '#10B981' }}>
-                      {risk.trend === 'RISING' ? '↑ RISING' : risk.trend === 'FALLING' ? '↓ FALLING' : '→ STABLE'}
+                    <td style={{ padding: '13px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <TrendIcon trend={risk.trend} />
+                        <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{risk.trend}</span>
+                      </div>
                     </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <span className="badge" style={{ background: `${risk.color}20`, color: risk.color, border: `1px solid ${risk.color}40` }}>
-                        {risk.status}
-                      </span>
+                    <td style={{ padding: '13px 16px' }}>
+                      <span className={`badge badge-${risk.status.toLowerCase()}`}>{risk.status}</span>
                     </td>
-                    <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                      <button 
-                        className="btn-secondary" 
-                        onClick={() => {
-                          if (onSelectLocation) onSelectLocation(loc);
-                          onNavigate('map');
-                        }}
-                        style={{ fontSize: '0.78rem', padding: '6px 12px' }}
+                    <td style={{ padding: '13px 16px', textAlign: 'right' }}>
+                      <button
+                        className="btn btn-default btn-sm"
+                        onClick={() => { if (onSelectLocation) onSelectLocation(loc); onNavigate('map'); }}
+                        style={{ gap: '4px' }}
                       >
-                        Inspect on Map <ArrowRight size={12} />
+                        Map <ArrowRight size={11} />
                       </button>
                     </td>
                   </tr>
