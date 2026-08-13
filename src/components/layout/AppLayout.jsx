@@ -11,7 +11,9 @@ export default function AppLayout({
   onOpenAuth,
   selectedZone,
   setSelectedZone,
-  processedLocations 
+  processedLocations,
+  theme,
+  toggleTheme
 }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -36,6 +38,8 @@ export default function AppLayout({
           selectedZone={selectedZone}
           setSelectedZone={setSelectedZone}
           processedLocations={processedLocations}
+          theme={theme}
+          toggleTheme={toggleTheme}
         />
 
         <main style={{ padding: '20px 24px', flex: 1, minWidth: 0, maxWidth: '1400px', width: '100%' }}>

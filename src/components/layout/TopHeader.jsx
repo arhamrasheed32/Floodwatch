@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Download, ChevronDown } from 'lucide-react';
+import { Menu, Download, ChevronDown, Sun, Moon } from 'lucide-react';
 
 const TITLES = {
   overview:   'Overview',
@@ -11,7 +11,7 @@ const TITLES = {
   system:     'System',
 };
 
-export default function TopHeader({ activeView, setIsMobileOpen, onExportReport, selectedZone, setSelectedZone, processedLocations }) {
+export default function TopHeader({ activeView, setIsMobileOpen, onExportReport, selectedZone, setSelectedZone, processedLocations, theme, toggleTheme }) {
   const [time, setTime] = useState('');
 
   useEffect(() => {
@@ -85,6 +85,19 @@ export default function TopHeader({ activeView, setIsMobileOpen, onExportReport,
         <span className="desktop-only" style={{ fontSize: '12px', color: 'var(--text-tertiary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.01em' }}>
           {time}
         </span>
+
+        {/* Theme toggle */}
+        <button
+          className="btn btn-default btn-sm"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          style={{ padding: '5px 8px' }}
+        >
+          {theme === 'dark'
+            ? <Sun size={14} color="var(--text-secondary)" />
+            : <Moon size={14} color="var(--text-secondary)" />
+          }
+        </button>
 
         {/* Export */}
         <button className="btn btn-default btn-sm" onClick={onExportReport}>

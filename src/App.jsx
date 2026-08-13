@@ -24,13 +24,23 @@ export default function App() {
   const [locations, setLocations] = useState(INITIAL_LOCATIONS);
   const [riskWeights, setRiskWeights] = useState(DEFAULT_RISK_WEIGHTS);
   
-  const [activeView, setActiveView] = useState('overview'); // overview, map, analytics, alerts, risk, locations, system
+  const [activeView, setActiveView] = useState('overview');
   const [selectedZoneId, setSelectedZoneId] = useState('loc-zone-a');
   
-  const [simulationMode, setSimulationMode] = useState('normal'); // normal, storm, receding
+  const [simulationMode, setSimulationMode] = useState('normal');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isAuthUser, setIsAuthUser] = useState(false);
   const [supabaseConnected, setSupabaseConnected] = useState(false);
+
+  // Theme — persisted to localStorage
+  const [theme, setTheme] = useState(() => localStorage.getItem('fw-theme') || 'dark');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('fw-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
 
   // Process data through Supabase Cloud Risk Analytics Engine
   const { processedLocations, alerts } = processSupabaseFloodData(locations, riskWeights);
@@ -134,6 +144,8 @@ export default function App() {
       selectedZone={selectedZone}
       setSelectedZone={(loc) => setSelectedZoneId(loc.id)}
       processedLocations={processedLocations}
+      theme={theme}
+      toggleTheme={toggleTheme}
     >
       {/* 1. Overview Page */}
       {activeView === 'overview' && (
