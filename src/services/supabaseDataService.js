@@ -5,6 +5,57 @@
 import { supabase } from '../lib/supabaseClient';
 import { calculateFloodRiskScore, DEFAULT_RISK_WEIGHTS } from './riskEngine';
 
+/**
+ * Fetch real locations + latest readings from Supabase cloud database
+ */
+export async function fetchLocationsFromSupabase() {
+  // Fetch locations
+  const { data: locs, error: locErr } = await supabase
+    .from('locations')
+    .select('*')
+    .order('zone', { ascending: true });
+
+  if (locErr || !locs || locs.length === 0) throw new Error(locErr?.message || 'No locations found');
+
+  // For each location, fetch the latest flood reading
+  const enriched = await Promise.all(locs.map(async (loc) => {
+    const { data: readings } = await supabase
+      .from('flood_readings')
+      .select('*')
+      .eq('location_id', loc.id)
+      .order('recorded_at', { ascending: false })
+      .limit(2);
+
+    const latest = readings?.[0];
+    const previous = readings?.[1];
+
+    return {
+      ...loc,
+      currentReading: latest
+        ? { water_level: latest.water_level, rainfall: latest.rainfall, river_flow: latest.river_flow, recorded_at: latest.recorded_at }
+        : { water_level: 3.0, rainfall: 10, river_flow: 300, recorded_at: new Date().toISOString() },
+      previousWaterLevel: previous?.water_level ?? null,
+    };
+  }));
+
+  return enriched;
+}
+
+/**
+ * Push a new sensor reading to Supabase flood_readings table
+ */
+export async function pushReadingToSupabase(locationId, reading) {
+  const { error } = await supabase.from('flood_readings').insert({
+    location_id: locationId,
+    water_level: reading.water_level,
+    rainfall: reading.rainfall,
+    river_flow: reading.river_flow,
+    recorded_at: new Date().toISOString(),
+  });
+  if (error) console.warn('[FLOODWATCH] Push reading error:', error.message);
+}
+
+
 // Pre-seeded Locations (Zone A Critical, Zone B Warning, Zone C Safe, Zone D Watch)
 export const INITIAL_LOCATIONS = [
   {

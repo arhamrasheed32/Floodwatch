@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Environment variables for Supabase Cloud integration
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://xyzcompany.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock_key';
+// Real Supabase Cloud Project — whiqlqdgnqjsjdlektmz
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://whiqlqdgnqjsjdlektmz.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndoaXFscWRnbnFqc2pkbGVrdG16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1ODY4MjgsImV4cCI6MjEwMjE2MjgyOH0.cm_y2UEAFPnKKAqdh30bYfnPYzSxVtwhRb8zR0-kxa0';
 
-// Initialize Supabase Client
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Initialize Supabase Client with Realtime enabled
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  realtime: { params: { eventsPerSecond: 10 } }
+});
 
 /**
  * SQL DDL Schema creation script for Supabase SQL Editor

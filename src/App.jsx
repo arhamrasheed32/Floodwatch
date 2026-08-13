@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AppLayout from './components/layout/AppLayout';
 
 import OverviewView from './components/views/OverviewView';
@@ -14,7 +14,9 @@ import RiskEngineWeightsDrawer from './components/RiskEngineWeightsDrawer';
 
 import { 
   INITIAL_LOCATIONS, 
-  processSupabaseFloodData 
+  processSupabaseFloodData,
+  fetchLocationsFromSupabase,
+  pushReadingToSupabase
 } from './services/supabaseDataService';
 import { DEFAULT_RISK_WEIGHTS } from './services/riskEngine';
 
@@ -28,10 +30,30 @@ export default function App() {
   const [simulationMode, setSimulationMode] = useState('normal'); // normal, storm, receding
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isAuthUser, setIsAuthUser] = useState(false);
+  const [supabaseConnected, setSupabaseConnected] = useState(false);
 
   // Process data through Supabase Cloud Risk Analytics Engine
   const { processedLocations, alerts } = processSupabaseFloodData(locations, riskWeights);
   const selectedZone = processedLocations.find(l => l.id === selectedZoneId) || processedLocations[0];
+
+  // Load real data from Supabase on startup
+  useEffect(() => {
+    async function loadFromSupabase() {
+      try {
+        const cloudLocations = await fetchLocationsFromSupabase();
+        if (cloudLocations && cloudLocations.length > 0) {
+          setLocations(cloudLocations);
+          setSelectedZoneId(cloudLocations[0].id);
+          setSupabaseConnected(true);
+          console.log('[FLOODWATCH] ✅ Loaded real data from Supabase Cloud:', cloudLocations.length, 'zones');
+        }
+      } catch (err) {
+        console.warn('[FLOODWATCH] ⚠️ Could not load from Supabase, using local fallback:', err.message);
+        setSupabaseConnected(false);
+      }
+    }
+    loadFromSupabase();
+  }, []);
 
   // Realtime Stream Loop simulating Supabase Telemetry Stream Ingestion
   useEffect(() => {

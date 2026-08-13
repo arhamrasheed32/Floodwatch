@@ -16,10 +16,9 @@ export default function AppLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#070A11', color: '#F8FAFC', display: 'flex' }}>
-      
-      {/* Sidebar Navigation (Width 260px) */}
-      <Sidebar 
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text-primary)', display: 'flex' }}>
+
+      <Sidebar
         activeView={activeView}
         setActiveView={setActiveView}
         isMobileOpen={isMobileOpen}
@@ -28,11 +27,9 @@ export default function AppLayout({
         onOpenAuth={onOpenAuth}
       />
 
-      {/* Main Content Workspace Offset by Sidebar width */}
-      <div style={{ flex: 1, marginLeft: '260px', display: 'flex', flexDirection: 'column', minWidth: 0 }} className="main-workspace-container">
-        
-        {/* Contextual Top Header */}
-        <TopHeader 
+      <div style={{ flex: 1, marginLeft: 'var(--sidebar-w)', display: 'flex', flexDirection: 'column', minWidth: 0 }} className="main-content">
+
+        <TopHeader
           activeView={activeView}
           setIsMobileOpen={setIsMobileOpen}
           onExportReport={onExportReport}
@@ -41,8 +38,7 @@ export default function AppLayout({
           processedLocations={processedLocations}
         />
 
-        {/* View Body */}
-        <main style={{ padding: '24px 28px', flex: 1, minWidth: 0 }}>
+        <main style={{ padding: '20px 24px', flex: 1, minWidth: 0, maxWidth: '1400px', width: '100%' }}>
           {children}
         </main>
 
