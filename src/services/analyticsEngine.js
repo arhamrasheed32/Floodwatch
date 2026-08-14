@@ -3,175 +3,175 @@
  * Calculates real-time flood risk scores, processes telemetry streams, and simulates weather conditions.
  */
 
-// Baseline IoT River Sensor Stations (Hudson / River Basin Simulation Coordinates)
+// Baseline IoT River Sensor Stations: Indus River Basin
 export const INITIAL_STATIONS = [
   {
     id: 'ST-101',
-    name: 'North Delta Dam Station',
-    river: 'Grand River North',
-    lat: 51.5074,
-    lng: -0.1278,
-    waterLevel: 4.85, // Current meters
-    maxSafeLevel: 6.00, // Safe threshold meters
-    criticalLevel: 7.20, // Critical threshold meters
-    rainfallRate: 38.5, // mm/hr
-    flowRate: 142.0, // m³/s
-    status: 'warning', // safe, warning, critical
+    name: 'Nowshera Gauge Station',
+    river: 'Kabul & Indus Confluence',
+    lat: 34.015,
+    lng: 71.97,
+    waterLevel: 7.48,
+    maxSafeLevel: 6.20,
+    criticalLevel: 7.50,
+    rainfallRate: 85.0,
+    flowRate: 935.0,
+    status: 'critical',
     history: [
-      { time: '02:00', level: 3.2, rainfall: 10 },
-      { time: '04:00', level: 3.6, rainfall: 18 },
-      { time: '06:00', level: 4.1, rainfall: 25 },
-      { time: '08:00', level: 4.5, rainfall: 32 },
-      { time: '10:00', level: 4.85, rainfall: 38.5 }
+      { time: '02:00', level: 5.2, rainfall: 25 },
+      { time: '04:00', level: 5.9, rainfall: 42 },
+      { time: '06:00', level: 6.5, rainfall: 60 },
+      { time: '08:00', level: 7.1, rainfall: 75 },
+      { time: '10:00', level: 7.48, rainfall: 85.0 }
     ]
   },
   {
     id: 'ST-102',
-    name: 'East Estuary Waterway',
-    river: 'Grand River East',
-    lat: 51.5200,
-    lng: -0.0900,
-    waterLevel: 7.45,
-    maxSafeLevel: 6.50,
-    criticalLevel: 7.50,
-    rainfallRate: 62.0,
-    flowRate: 210.5,
-    status: 'critical',
+    name: 'Sukkur Barrage Hydro Node',
+    river: 'Lower Indus River',
+    lat: 27.705,
+    lng: 68.857,
+    waterLevel: 6.85,
+    maxSafeLevel: 6.00,
+    criticalLevel: 7.20,
+    rainfallRate: 54.0,
+    flowRate: 780.0,
+    status: 'warning',
     history: [
-      { time: '02:00', level: 4.5, rainfall: 20 },
-      { time: '04:00', level: 5.4, rainfall: 35 },
-      { time: '06:00', level: 6.2, rainfall: 48 },
-      { time: '08:00', level: 7.0, rainfall: 55 },
-      { time: '10:00', level: 7.45, rainfall: 62.0 }
+      { time: '02:00', level: 4.8, rainfall: 20 },
+      { time: '04:00', level: 5.5, rainfall: 32 },
+      { time: '06:00', level: 6.1, rainfall: 44 },
+      { time: '08:00', level: 6.5, rainfall: 50 },
+      { time: '10:00', level: 6.85, rainfall: 54.0 }
     ]
   },
   {
     id: 'ST-103',
-    name: 'Central City Basin Bridge',
-    river: 'Central Channel',
-    lat: 51.4980,
-    lng: -0.1400,
-    waterLevel: 3.10,
-    maxSafeLevel: 5.50,
-    criticalLevel: 6.80,
-    rainfallRate: 12.0,
-    flowRate: 85.0,
+    name: 'Guddu Barrage Sluice',
+    river: 'Upper Sindh Catchment',
+    lat: 28.423,
+    lng: 69.704,
+    waterLevel: 4.20,
+    maxSafeLevel: 5.80,
+    criticalLevel: 7.00,
+    rainfallRate: 18.0,
+    flowRate: 460.0,
     status: 'safe',
     history: [
-      { time: '02:00', level: 2.8, rainfall: 5 },
-      { time: '04:00', level: 2.9, rainfall: 8 },
-      { time: '06:00', level: 3.0, rainfall: 10 },
-      { time: '08:00', level: 3.1, rainfall: 11 },
-      { time: '10:00', level: 3.1, rainfall: 12.0 }
+      { time: '02:00', level: 3.8, rainfall: 8 },
+      { time: '04:00', level: 3.9, rainfall: 12 },
+      { time: '06:00', level: 4.0, rainfall: 15 },
+      { time: '08:00', level: 4.15, rainfall: 16 },
+      { time: '10:00', level: 4.20, rainfall: 18.0 }
     ]
   },
   {
     id: 'ST-104',
-    name: 'West Valley Upstream Basin',
-    river: 'West River Tributary',
-    lat: 51.4850,
-    lng: -0.1850,
-    waterLevel: 5.80,
-    maxSafeLevel: 5.20,
-    criticalLevel: 6.50,
-    rainfallRate: 44.0,
-    flowRate: 175.2,
+    name: 'Marala Headworks Array',
+    river: 'Chenab River Basin',
+    lat: 32.668,
+    lng: 74.464,
+    waterLevel: 5.65,
+    maxSafeLevel: 5.50,
+    criticalLevel: 6.80,
+    rainfallRate: 42.0,
+    flowRate: 620.0,
     status: 'warning',
     history: [
-      { time: '02:00', level: 3.8, rainfall: 15 },
-      { time: '04:00', level: 4.4, rainfall: 24 },
-      { time: '06:00', level: 5.1, rainfall: 35 },
-      { time: '08:00', level: 5.5, rainfall: 40 },
-      { time: '10:00', level: 5.8, rainfall: 44.0 }
+      { time: '02:00', level: 4.2, rainfall: 15 },
+      { time: '04:00', level: 4.8, rainfall: 25 },
+      { time: '06:00', level: 5.1, rainfall: 32 },
+      { time: '08:00', level: 5.4, rainfall: 38 },
+      { time: '10:00', level: 5.65, rainfall: 42.0 }
     ]
   },
   {
     id: 'ST-105',
-    name: 'Southern Reservoir Sluice',
-    river: 'South Catchment Lake',
-    lat: 51.4720,
-    lng: -0.1100,
-    waterLevel: 2.40,
-    maxSafeLevel: 4.80,
-    criticalLevel: 5.90,
-    rainfallRate: 8.5,
-    flowRate: 45.0,
+    name: 'Mangla Reservoir Dam',
+    river: 'Jhelum River Tributary',
+    lat: 33.146,
+    lng: 73.642,
+    waterLevel: 6.10,
+    maxSafeLevel: 6.50,
+    criticalLevel: 7.80,
+    rainfallRate: 35.0,
+    flowRate: 690.0,
     status: 'safe',
     history: [
-      { time: '02:00', level: 2.2, rainfall: 4 },
-      { time: '04:00', level: 2.3, rainfall: 6 },
-      { time: '06:00', level: 2.35, rainfall: 7 },
-      { time: '08:00', level: 2.4, rainfall: 8 },
-      { time: '10:00', level: 2.4, rainfall: 8.5 }
+      { time: '02:00', level: 5.5, rainfall: 10 },
+      { time: '04:00', level: 5.7, rainfall: 18 },
+      { time: '06:00', level: 5.85, rainfall: 25 },
+      { time: '08:00', level: 6.0, rainfall: 30 },
+      { time: '10:00', level: 6.10, rainfall: 35.0 }
     ]
   },
   {
     id: 'ST-106',
-    name: 'Highland Ridge Spillway',
-    river: 'Highland Tributary',
-    lat: 51.5350,
-    lng: -0.1600,
-    waterLevel: 6.85,
-    maxSafeLevel: 6.00,
-    criticalLevel: 7.00,
-    rainfallRate: 58.0,
-    flowRate: 195.0,
-    status: 'critical',
+    name: 'Ravi River Siphon (Lahore)',
+    river: 'Ravi River Waterway',
+    lat: 31.582,
+    lng: 74.316,
+    waterLevel: 3.20,
+    maxSafeLevel: 4.80,
+    criticalLevel: 6.20,
+    rainfallRate: 12.0,
+    flowRate: 310.0,
+    status: 'safe',
     history: [
-      { time: '02:00', level: 4.1, rainfall: 18 },
-      { time: '04:00', level: 5.0, rainfall: 30 },
-      { time: '06:00', level: 5.9, rainfall: 45 },
-      { time: '08:00', level: 6.4, rainfall: 52 },
-      { time: '10:00', level: 6.85, rainfall: 58.0 }
+      { time: '02:00', level: 2.8, rainfall: 4 },
+      { time: '04:00', level: 2.9, rainfall: 6 },
+      { time: '06:00', level: 3.05, rainfall: 8 },
+      { time: '08:00', level: 3.15, rainfall: 10 },
+      { time: '10:00', level: 3.20, rainfall: 12.0 }
     ]
   }
 ];
 
-// Pre-seeded Emergency Shelters
+// Pre-seeded Emergency Evacuation Shelters: Indus Basin
 export const INITIAL_SHELTERS = [
   {
     id: 'SH-01',
-    name: 'Central Community Dome Shelter',
-    address: '45 Civic Center Plaza',
-    lat: 51.5050,
-    lng: -0.1320,
-    capacityTotal: 500,
-    capacityOccupied: 340,
-    contact: '+1 (555) 019-2831',
+    name: 'Nowshera Civil Disaster Relief Dome',
+    address: 'Grand Trunk Road, Nowshera Cantt',
+    lat: 34.010,
+    lng: 71.980,
+    capacityTotal: 650,
+    capacityOccupied: 420,
+    contact: '+92 (923) 510-221',
     status: 'OPEN'
   },
   {
     id: 'SH-02',
-    name: 'North Heights High Gymnasium',
-    address: '128 Highland Drive',
-    lat: 51.5280,
-    lng: -0.1500,
-    capacityTotal: 300,
-    capacityOccupied: 295,
-    contact: '+1 (555) 019-9482',
+    name: 'Sukkur Barrage Emergency Relief Complex',
+    address: 'Barrage Colony, Sukkur Sindh',
+    lat: 27.712,
+    lng: 68.850,
+    capacityTotal: 500,
+    capacityOccupied: 485,
+    contact: '+92 (71) 562-8901',
     status: 'NEAR_FULL'
   },
   {
     id: 'SH-03',
-    name: 'Westside Sports Complex',
-    address: '88 Riverview Avenue',
-    lat: 51.4880,
-    lng: -0.1700,
-    capacityTotal: 650,
-    capacityOccupied: 180,
-    contact: '+1 (555) 019-4411',
+    name: 'Sialkot / Marala High School Hall',
+    address: 'Marala Road, Sialkot Punjab',
+    lat: 32.650,
+    lng: 74.450,
+    capacityTotal: 400,
+    capacityOccupied: 160,
+    contact: '+92 (52) 429-1122',
     status: 'OPEN'
   },
   {
     id: 'SH-04',
-    name: 'St. Jude Emergency Center',
-    address: '12 Church Road',
-    lat: 51.4780,
-    lng: -0.0950,
-    capacityTotal: 250,
-    capacityOccupied: 250,
-    contact: '+1 (555) 019-8833',
-    status: 'FULL'
+    name: 'Lahore Ravi Relief Camp #1',
+    address: 'Shahdara Flyover Sector, Lahore',
+    lat: 31.620,
+    lng: 74.290,
+    capacityTotal: 800,
+    capacityOccupied: 210,
+    contact: '+92 (42) 992-1122',
+    status: 'OPEN'
   }
 ];
 

@@ -56,71 +56,109 @@ export async function pushReadingToSupabase(locationId, reading) {
 }
 
 
-// Pre-seeded Locations (Zone A Critical, Zone B Warning, Zone C Safe, Zone D Watch)
+// Pre-seeded Locations: Indus River Basin (Zone A to Zone F)
 export const INITIAL_LOCATIONS = [
   {
-    id: 'loc-zone-a',
-    name: 'Zone A — River Estuary Dam',
+    id: 'indus-now',
+    name: 'Zone A — Nowshera Gauge Station',
     zone: 'Zone A',
-    lat: 51.5200,
-    lng: -0.0900,
-    warning_level: 6.50,
+    river: 'Kabul & Indus Confluence',
+    lat: 34.015,
+    lng: 71.97,
+    warning_level: 6.20,
     critical_level: 7.50,
     currentReading: {
-      water_level: 7.45,
-      rainfall: 82.0,
-      river_flow: 920.0,
+      water_level: 7.48,
+      rainfall: 85.0,
+      river_flow: 935.0,
       recorded_at: new Date().toISOString()
     },
-    previousWaterLevel: 6.90
+    previousWaterLevel: 7.10
   },
   {
-    id: 'loc-zone-b',
-    name: 'Zone B — Highland Tributary Bridge',
+    id: 'indus-suk',
+    name: 'Zone B — Sukkur Barrage Hydro Node',
     zone: 'Zone B',
-    lat: 51.5350,
-    lng: -0.1600,
+    river: 'Lower Indus River',
+    lat: 27.705,
+    lng: 68.857,
     warning_level: 6.00,
-    critical_level: 7.00,
+    critical_level: 7.20,
     currentReading: {
       water_level: 6.85,
-      rainfall: 58.0,
+      rainfall: 54.0,
       river_flow: 780.0,
       recorded_at: new Date().toISOString()
     },
-    previousWaterLevel: 6.40
+    previousWaterLevel: 6.50
   },
   {
-    id: 'loc-zone-c',
-    name: 'Zone C — Central Basin Channel',
+    id: 'indus-gud',
+    name: 'Zone C — Guddu Barrage Sluice',
     zone: 'Zone C',
-    lat: 51.4980,
-    lng: -0.1400,
+    river: 'Upper Sindh Catchment',
+    lat: 28.423,
+    lng: 69.704,
+    warning_level: 5.80,
+    critical_level: 7.00,
+    currentReading: {
+      water_level: 4.20,
+      rainfall: 18.0,
+      river_flow: 460.0,
+      recorded_at: new Date().toISOString()
+    },
+    previousWaterLevel: 4.15
+  },
+  {
+    id: 'indus-mar',
+    name: 'Zone D — Marala Headworks Array',
+    zone: 'Zone D',
+    river: 'Chenab River Basin',
+    lat: 32.668,
+    lng: 74.464,
     warning_level: 5.50,
     critical_level: 6.80,
     currentReading: {
-      water_level: 3.10,
-      rainfall: 12.0,
-      river_flow: 340.0,
+      water_level: 5.65,
+      rainfall: 42.0,
+      river_flow: 620.0,
       recorded_at: new Date().toISOString()
     },
-    previousWaterLevel: 3.05
+    previousWaterLevel: 5.30
   },
   {
-    id: 'loc-zone-d',
-    name: 'Zone D — West Valley Catchment',
-    zone: 'Zone D',
-    lat: 51.4850,
-    lng: -0.1850,
-    warning_level: 5.20,
-    critical_level: 6.50,
+    id: 'indus-man',
+    name: 'Zone E — Mangla Reservoir Dam',
+    zone: 'Zone E',
+    river: 'Jhelum River Tributary',
+    lat: 33.146,
+    lng: 73.642,
+    warning_level: 6.50,
+    critical_level: 7.80,
     currentReading: {
-      water_level: 5.80,
-      rainfall: 44.0,
-      river_flow: 610.0,
+      water_level: 6.10,
+      rainfall: 35.0,
+      river_flow: 690.0,
       recorded_at: new Date().toISOString()
     },
-    previousWaterLevel: 5.50
+    previousWaterLevel: 5.95
+  },
+  {
+    id: 'indus-rav',
+    name: 'Zone F — Ravi River Siphon (Lahore)',
+    zone: 'Zone F',
+    river: 'Ravi River Waterway',
+    lat: 31.582,
+    lng: 74.316,
+    warning_level: 4.80,
+    critical_level: 6.20,
+    currentReading: {
+      water_level: 3.20,
+      rainfall: 12.0,
+      river_flow: 310.0,
+      recorded_at: new Date().toISOString()
+    },
+    previousWaterLevel: 3.15
   }
 ];
 
