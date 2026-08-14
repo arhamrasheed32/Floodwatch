@@ -3,8 +3,12 @@
 -- Run this in your Supabase SQL Editor: https://supabase.com/dashboard/project/_/sql
 -- ==============================================================================
 
--- 1. Create Locations Table
-CREATE TABLE IF NOT EXISTS public.locations (
+-- 0. Clean Reset (Drops previous UUID or mismatched tables)
+DROP TABLE IF EXISTS public.flood_readings CASCADE;
+DROP TABLE IF EXISTS public.locations CASCADE;
+
+-- 1. Create Locations Table (TEXT ID for easy station keys)
+CREATE TABLE public.locations (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     zone TEXT NOT NULL,
