@@ -8,19 +8,23 @@ import { Filter, RefreshCw, Layers, ShieldCheck } from 'lucide-react';
 const createZoneIcon = (status, zone) => {
   let color = '#10B981';
   let shadow = 'rgba(16, 185, 129, 0.4)';
+  let pulseClass = '';
+
   if (status === 'CRITICAL') {
     color = '#EF4444';
     shadow = 'rgba(239, 68, 68, 0.7)';
+    pulseClass = 'radar-pulse-crit';
   } else if (status === 'WARNING') {
     color = '#F59E0B';
     shadow = 'rgba(245, 158, 11, 0.5)';
+    pulseClass = 'radar-pulse-warn';
   } else if (status === 'WATCH') {
     color = '#EAB308';
     shadow = 'rgba(234, 179, 8, 0.5)';
   }
 
   return L.divIcon({
-    className: 'custom-zone-pin',
+    className: `custom-zone-pin ${pulseClass}`,
     html: `
       <div style="
         background: ${color};
@@ -36,6 +40,7 @@ const createZoneIcon = (status, zone) => {
         font-weight: 900;
         font-size: 12px;
         cursor: pointer;
+        position: relative;
       ">
         ${zone.replace('Zone ', '')}
       </div>
@@ -45,17 +50,44 @@ const createZoneIcon = (status, zone) => {
   });
 };
 
-export default function LiveMapView({ processedLocations, onNavigate }) {
-  const [selectedZone, setSelectedZone] = useState(processedLocations[0]);
+import { useMap } from 'react-leaflet';
+
+function MapRecenter({ center, zoom }) {
+  const map = useMap();
+  React.useEffect(() => {
+    if (center && center[0] && center[1]) {
+      map.setView(center, zoom || map.getZoom());
+    }
+  }, [center, zoom, map]);
+  return null;
+}
+
+export default function LiveMapView({ processedLocations = [], onNavigate, basinInfo }) {
+  const [selectedZone, setSelectedZone] = useState(processedLocations[0] || null);
   const [filterRisk, setFilterRisk] = useState('ALL');
 
-  const centerLat = 51.5050;
-  const centerLng = -0.1300;
+  const isDarkMode = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') !== 'light';
+  const tileUrl = isDarkMode
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+  // Dynamically calculate center from active stations or basin preset
+  const centerLat = basinInfo?.center?.[0] ?? (
+    processedLocations.length > 0
+      ? processedLocations.reduce((sum, l) => sum + l.lat, 0) / processedLocations.length
+      : 31.5204
+  );
+  const centerLng = basinInfo?.center?.[1] ?? (
+    processedLocations.length > 0
+      ? processedLocations.reduce((sum, l) => sum + l.lng, 0) / processedLocations.length
+      : 73.5587
+  );
+  const mapZoom = basinInfo?.zoom ?? 7;
 
   // Filter locations by risk level
   const filteredLocations = processedLocations.filter(loc => {
     if (filterRisk === 'ALL') return true;
-    return loc.risk.status === filterRisk;
+    return loc.risk?.status === filterRisk;
   });
 
   return (
@@ -103,10 +135,11 @@ export default function LiveMapView({ processedLocations, onNavigate }) {
       </div>
 
       {/* Core Leaflet GIS Map */}
-      <MapContainer center={[centerLat, centerLng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+      <MapContainer center={[centerLat, centerLng]} zoom={mapZoom} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+        <MapRecenter center={[centerLat, centerLng]} zoom={mapZoom} />
         <TileLayer
           attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          url={tileUrl}
         />
 
         {filteredLocations.map(loc => {

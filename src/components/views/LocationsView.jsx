@@ -1,6 +1,34 @@
 import React, { useState } from 'react';
 import { Search, TrendingUp, TrendingDown, Minus, ArrowRight } from 'lucide-react';
 
+function Sparkline({ history = [], color = 'var(--accent)' }) {
+  if (!history || history.length === 0) return null;
+  const values = history.map(h => h.water_level);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const width = 64;
+  const height = 20;
+  const points = values.map((val, idx) => {
+    const x = (idx / (values.length - 1)) * width;
+    const y = height - ((val - min) / range) * (height - 4) - 2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  return (
+    <svg width={width} height={height} style={{ overflow: 'visible' }}>
+      <polyline
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={points}
+      />
+    </svg>
+  );
+}
+
 function TrendIcon({ trend }) {
   if (trend === 'RISING')  return <TrendingUp  size={12} color="var(--red)"   />;
   if (trend === 'FALLING') return <TrendingDown size={12} color="var(--green)" />;
@@ -98,7 +126,7 @@ export default function LocationsView({ processedLocations, onSelectLocation, on
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                {['Zone', 'Water level', 'Rainfall', 'River flow', 'Risk score', 'Trend', 'Status', ''].map(h => (
+                {['Zone', 'Water level', 'Trajectory (6h)', 'Rainfall', 'River flow', 'Risk score', 'Trend', 'Status', ''].map(h => (
                   <th
                     key={h}
                     style={{
@@ -138,6 +166,9 @@ export default function LocationsView({ processedLocations, onSelectLocation, on
                       <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', fontWeight: 400 }}>
                         Limit {loc.critical_level} m
                       </div>
+                    </td>
+                    <td style={{ padding: '13px 16px', verticalAlign: 'middle' }}>
+                      <Sparkline history={loc.history} color={risk.color} />
                     </td>
                     <td style={{ padding: '13px 16px', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
                       {Math.round(r.rainfall)} mm/hr

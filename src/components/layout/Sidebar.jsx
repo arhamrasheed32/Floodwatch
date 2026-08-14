@@ -1,17 +1,18 @@
 import React from 'react';
 import {
   LayoutDashboard, Map, BarChart2, Bell, ShieldCheck,
-  Radio, Settings, Lock, Waves, X, Cloud
+  Radio, Settings, Lock, Waves, X, Cloud, Sparkles
 } from 'lucide-react';
 
 const NAV = [
-  { id: 'overview',   label: 'Overview',    icon: LayoutDashboard },
-  { id: 'map',        label: 'Live Map',    icon: Map },
-  { id: 'analytics',  label: 'Analytics',   icon: BarChart2 },
-  { id: 'alerts',     label: 'Alerts',      icon: Bell,        dot: 'red' },
-  { id: 'risk',       label: 'Risk',         icon: ShieldCheck },
-  { id: 'locations',  label: 'Locations',   icon: Radio },
-  { id: 'system',     label: 'System',      icon: Settings,    dot: 'green' },
+  { id: 'welcome',    label: 'About & Intro', icon: Sparkles },
+  { id: 'overview',   label: 'Overview',      icon: LayoutDashboard },
+  { id: 'map',        label: 'Live Map',      icon: Map },
+  { id: 'analytics',  label: 'Analytics',     icon: BarChart2 },
+  { id: 'alerts',     label: 'Alerts',        icon: Bell,        dot: 'red' },
+  { id: 'risk',       label: 'Risk',          icon: ShieldCheck },
+  { id: 'locations',  label: 'Locations',     icon: Radio },
+  { id: 'system',     label: 'System',        icon: Settings,    dot: 'green' },
 ];
 
 export default function Sidebar({ activeView, setActiveView, isMobileOpen, setIsMobileOpen, isAuthUser, onOpenAuth }) {
@@ -27,28 +28,44 @@ export default function Sidebar({ activeView, setActiveView, isMobileOpen, setIs
 
       <aside className={`sidebar${isMobileOpen ? ' mobile-open' : ''}`}>
         {/* Logo */}
-        <div style={{ padding: '16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-            <div style={{
-              width: '28px', height: '28px',
-              background: 'rgba(34, 211, 238, 0.1)',
-              border: '1px solid rgba(34, 211, 238, 0.2)',
-              borderRadius: '7px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}>
-              <Waves size={15} color="#22d3ee" />
-            </div>
+        <div 
+          onClick={() => { setActiveView('welcome'); setIsMobileOpen(false); }}
+          style={{ 
+            padding: '16px', 
+            borderBottom: '1px solid var(--border)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            cursor: 'pointer'
+          }}
+          title="Click to view About page"
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <img
+              src="/logo.jpg"
+              alt="FloodWatch"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                objectFit: 'contain',
+                background: '#ffffff',
+                padding: '2px',
+                border: '1px solid var(--border)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              }}
+            />
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#ededed', letterSpacing: '-0.02em' }}>
+              <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
                 FloodWatch
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', fontWeight: 500 }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 500, letterSpacing: '0.01em' }}>
                 Flood Intelligence
               </div>
             </div>
           </div>
           <button
-            onClick={() => setIsMobileOpen(false)}
+            onClick={(e) => { e.stopPropagation(); setIsMobileOpen(false); }}
             className="hamburger"
             style={{ display: 'none', background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '4px' }}
           >
@@ -57,55 +74,59 @@ export default function Sidebar({ activeView, setActiveView, isMobileOpen, setIs
         </div>
 
         {/* Nav */}
-        <nav style={{ flex: 1, padding: '8px', overflow: 'auto' }}>
-          {NAV.map(({ id, label, icon: Icon, dot }) => {
+        <nav style={{ flex: 1, padding: '10px 8px', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          {NAV.map(({ id, label, icon: Icon, dot }, index) => {
             const active = activeView === id;
             return (
               <button
                 key={id}
                 onClick={() => { setActiveView(id); setIsMobileOpen(false); }}
+                className={`sidebar-nav-btn ${active ? 'active' : ''}`}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  width: '100%', padding: '7px 10px', borderRadius: '7px',
-                  border: 'none', marginBottom: '1px',
-                  background: active ? 'rgba(255,255,255,0.07)' : 'transparent',
-                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-md)',
+                  border: 'none',
+                  background: active ? 'var(--accent-dim)' : 'transparent',
+                  color: active ? 'var(--accent)' : 'var(--text-secondary)',
                   fontFamily: 'var(--font)', fontSize: '13px',
-                  fontWeight: active ? 500 : 400,
-                  cursor: 'pointer', transition: 'all 0.1s ease', textAlign: 'left'
+                  fontWeight: active ? 600 : 500,
+                  cursor: 'pointer', transition: 'all 0.15s ease', textAlign: 'left'
                 }}
-                onMouseEnter={e => { if (!active) { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = 'var(--text-primary)'; } }}
-                onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; } }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                  <Icon size={15} strokeWidth={active ? 2 : 1.75} color={active ? 'var(--text-primary)' : 'var(--text-tertiary)'} />
-                  <span>{label}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Icon size={16} strokeWidth={active ? 2.2 : 1.75} color={active ? 'var(--accent)' : 'var(--text-tertiary)'} />
+                  <span style={{ color: active ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{label}</span>
                 </div>
-                {dot && (
-                  <span
-                    className={dot === 'red' ? 'pulse-dot' : ''}
-                    style={{
-                      width: '6px', height: '6px', borderRadius: '50%',
-                      background: dot === 'red' ? 'var(--red)' : 'var(--green)',
-                      flexShrink: 0
-                    }}
-                  />
-                )}
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <kbd style={{ fontSize: '9px', opacity: active ? 1 : 0.6 }}>{index + 1}</kbd>
+                  {dot && (
+                    <span
+                      className={dot === 'red' ? 'pulse-dot' : ''}
+                      style={{
+                        width: '6px', height: '6px', borderRadius: '50%',
+                        background: dot === 'red' ? 'var(--red)' : 'var(--green)',
+                        flexShrink: 0
+                      }}
+                    />
+                  )}
+                </div>
               </button>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div style={{ padding: '10px', borderTop: '1px solid var(--border)' }}>
+        <div style={{ padding: '12px 10px', borderTop: '1px solid var(--border)' }}>
           {/* Supabase status */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '8px 10px', borderRadius: '7px',
-            background: 'var(--bg-overlay)', marginBottom: '6px'
+            padding: '8px 10px', borderRadius: 'var(--radius-md)',
+            background: 'var(--bg-overlay)', marginBottom: '8px',
+            border: '1px solid var(--border)'
           }}>
             <Cloud size={13} color="var(--text-tertiary)" />
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)', flex: 1 }}>Supabase</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)', flex: 1, fontWeight: 500 }}>Supabase</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--green)', display: 'block' }} />
               <span style={{ fontSize: '11px', color: 'var(--green)', fontWeight: 600 }}>Live</span>
@@ -115,16 +136,13 @@ export default function Sidebar({ activeView, setActiveView, isMobileOpen, setIs
           {/* Auth button */}
           <button
             onClick={onOpenAuth}
+            className="btn btn-default"
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              width: '100%', padding: '8px 10px', borderRadius: '7px',
-              border: '1px solid var(--border)', background: 'transparent',
-              color: 'var(--text-secondary)', fontFamily: 'var(--font)',
-              fontSize: '12px', fontWeight: 400, cursor: 'pointer',
-              transition: 'all 0.1s ease'
+              width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-md)',
+              fontSize: '12px', fontWeight: 500, cursor: 'pointer',
+              justifyContent: 'flex-start'
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
           >
             <Lock size={13} strokeWidth={1.75} />
             <span>{isAuthUser ? 'Signed in as Admin' : 'Sign in'}</span>

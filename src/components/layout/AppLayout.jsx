@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
+import MobileBottomNav from './MobileBottomNav';
 
 export default function AppLayout({ 
   children, 
@@ -12,8 +13,19 @@ export default function AppLayout({
   selectedZone,
   setSelectedZone,
   processedLocations,
-  theme,
-  toggleTheme
+  theme, 
+  toggleTheme,
+  notifications,
+  unreadCount,
+  onMarkAllAsRead,
+  onClearAll,
+  onMarkAsRead,
+  notificationSettings,
+  onUpdateNotificationSettings,
+  onTestNotification,
+  selectedBasinKey,
+  onSelectBasin,
+  isLoadingBasin
 }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -40,6 +52,18 @@ export default function AppLayout({
           processedLocations={processedLocations}
           theme={theme}
           toggleTheme={toggleTheme}
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAllAsRead={onMarkAllAsRead}
+          onClearAll={onClearAll}
+          onMarkAsRead={onMarkAsRead}
+          notificationSettings={notificationSettings}
+          onUpdateNotificationSettings={onUpdateNotificationSettings}
+          onTestNotification={onTestNotification}
+          onNavigate={setActiveView}
+          selectedBasinKey={selectedBasinKey}
+          onSelectBasin={onSelectBasin}
+          isLoadingBasin={isLoadingBasin}
         />
 
         <main style={{ padding: '20px 24px', flex: 1, minWidth: 0, maxWidth: '1400px', width: '100%' }}>
@@ -48,6 +72,10 @@ export default function AppLayout({
 
       </div>
 
+      {/* Ergonomic Mobile Dock Nav */}
+      <MobileBottomNav activeView={activeView} setActiveView={setActiveView} />
+
     </div>
   );
 }
+

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Droplets, CloudRain, Wind, Bell, TrendingUp, TrendingDown, Minus, ChevronRight } from 'lucide-react';
+import { ArrowRight, Droplets, CloudRain, Wind, Bell, TrendingUp, TrendingDown, Minus, ChevronRight, FileText } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 function StatusBadge({ status }) {
@@ -21,12 +21,12 @@ function TrendIcon({ trend }) {
 
 const ALERT_COLOR = { CRITICAL: 'var(--red)', WARNING: 'var(--amber)', WATCH: '#f97316', SAFE: 'var(--green)' };
 
-export default function OverviewView({ processedLocations, alerts, onNavigate }) {
-  const sorted = [...processedLocations].sort((a, b) => b.risk.riskScore - a.risk.riskScore);
+export default function OverviewView({ processedLocations = [], alerts = [], onNavigate, onExportReport }) {
+  const sorted = [...processedLocations].sort((a, b) => (b.risk?.riskScore || 0) - (a.risk?.riskScore || 0));
   const top = sorted[0];
   const reading = top?.currentReading;
   const urgent = alerts.slice(0, 3);
-  const criticalCount = processedLocations.filter(l => l.risk.status === 'CRITICAL').length;
+  const criticalCount = processedLocations.filter(l => l.risk?.status === 'CRITICAL').length;
 
   const statusColor = {
     CRITICAL: 'var(--red)',
@@ -62,11 +62,22 @@ export default function OverviewView({ processedLocations, alerts, onNavigate })
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {onExportReport && (
+              <button 
+                onClick={onExportReport}
+                className="btn btn-default btn-sm"
+                style={{ borderRadius: '999px', gap: '6px', padding: '6px 14px' }}
+                title="Generate Official SITREP Briefing PDF"
+              >
+                <FileText size={13} color="var(--accent)" />
+                <span>Export SITREP</span>
+              </button>
+            )}
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '2px' }}>Risk score</div>
               <div style={{ fontSize: '28px', fontWeight: 700, color: statusColor, letterSpacing: '-0.04em', lineHeight: 1 }}>
-                {top?.risk?.riskScore}
+                {top?.risk?.riskScore ?? 0}
                 <span style={{ fontSize: '14px', color: 'var(--text-tertiary)', fontWeight: 400 }}>/100</span>
               </div>
             </div>

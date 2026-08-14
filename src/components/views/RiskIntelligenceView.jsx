@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, TrendingDown, Minus, RotateCcw } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, RotateCcw, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { DEFAULT_RISK_WEIGHTS } from '../../services/riskEngine';
 
 const FACTORS = [
@@ -9,9 +9,21 @@ const FACTORS = [
   { key: 'trend',      label: 'Rate of climb trend',     weightKey: 'trend',      scoreKey: 'trendScore',    color: 'var(--amber)',    min: 5,  max: 40 },
 ];
 
-export default function RiskIntelligenceView({ processedLocations, riskWeights, setRiskWeights, selectedZone }) {
-  const loc = selectedZone || processedLocations[0];
-  const risk = loc.risk;
+export default function RiskIntelligenceView({ processedLocations = [], riskWeights, setRiskWeights, selectedZone, onSelectZone }) {
+  const loc = selectedZone || processedLocations[0] || {};
+  const risk = loc.risk || {};
+
+  const currentIndex = processedLocations.findIndex(l => l.id === loc.id);
+  const handlePrev = () => {
+    if (processedLocations.length === 0) return;
+    const prev = (currentIndex - 1 + processedLocations.length) % processedLocations.length;
+    if (onSelectZone) onSelectZone(processedLocations[prev]);
+  };
+  const handleNext = () => {
+    if (processedLocations.length === 0) return;
+    const next = (currentIndex + 1) % processedLocations.length;
+    if (onSelectZone) onSelectZone(processedLocations[next]);
+  };
 
   const TrendIcon = risk.trend === 'RISING' ? TrendingUp : risk.trend === 'FALLING' ? TrendingDown : Minus;
   const trendColor = risk.trend === 'RISING' ? 'var(--red)' : risk.trend === 'FALLING' ? 'var(--green)' : 'var(--text-tertiary)';
@@ -19,19 +31,75 @@ export default function RiskIntelligenceView({ processedLocations, riskWeights, 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-      {/* Risk summary */}
-      <div className="card" style={{ padding: '20px', borderLeft: `3px solid ${risk.color}` }}>
+      {/* Risk summary with contextual zone selector */}
+      <div className="card" style={{ padding: '20px', borderLeft: `3px solid ${risk.color || 'var(--accent)'}` }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span className={`badge badge-${risk.status.toLowerCase()}`}>{risk.status}</span>
+            {/* Top row: Zone selector + badges */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
+              
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: '2px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border)',
+                background: 'var(--bg-overlay)',
+                padding: '2px'
+              }}>
+                <button
+                  className="btn btn-default btn-sm"
+                  onClick={handlePrev}
+                  title="Previous Zone"
+                  style={{ padding: '4px 7px', border: 'none', background: 'transparent' }}
+                >
+                  <ChevronLeft size={14} color="var(--text-tertiary)" />
+                </button>
+
+                <div style={{ padding: '0 8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <MapPin size={13} color="var(--accent)" />
+                  <select
+                    value={loc.id || ''}
+                    onChange={(e) => {
+                      const found = processedLocations.find(l => l.id === e.target.value);
+                      if (found && onSelectZone) onSelectZone(found);
+                    }}
+                    style={{
+                      background: 'transparent',
+                      color: 'var(--text-primary)',
+                      border: 'none',
+                      outline: 'none',
+                      fontFamily: 'var(--font)',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {processedLocations.map(l => (
+                      <option key={l.id} value={l.id} style={{ background: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                        {l.zone} — {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  className="btn btn-default btn-sm"
+                  onClick={handleNext}
+                  title="Next Zone"
+                  style={{ padding: '4px 7px', border: 'none', background: 'transparent' }}
+                >
+                  <ChevronRight size={14} color="var(--text-tertiary)" />
+                </button>
+              </div>
+
+              <span className={`badge badge-${(risk.status || 'NORMAL').toLowerCase()}`}>{risk.status || 'NORMAL'}</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <TrendIcon size={13} color={trendColor} />
                 <span style={{ fontSize: '12px', color: trendColor, fontWeight: 500 }}>
-                  {risk.trend}
+                  {risk.trend || 'STABLE'}
                 </span>
               </div>
             </div>
+
             <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
               {loc.name} — {loc.zone}
             </div>
@@ -39,6 +107,7 @@ export default function RiskIntelligenceView({ processedLocations, riskWeights, 
               {risk.trajectoryText}
             </div>
           </div>
+
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '2px' }}>Composite score</div>
             <div style={{ fontSize: '32px', fontWeight: 700, color: risk.color, letterSpacing: '-0.04em', lineHeight: 1 }}>

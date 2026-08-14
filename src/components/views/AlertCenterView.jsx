@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Bell, CheckCircle, MapPin, Eye } from 'lucide-react';
+import { Bell, CheckCircle, MapPin, Eye, Volume2, VolumeX, Send } from 'lucide-react';
+import { getNotificationPermission, requestNotificationPermission } from '../../services/notificationService';
 
 const SEV_COLOR = {
   CRITICAL: 'var(--red)',
@@ -10,9 +11,16 @@ const SEV_COLOR = {
 
 const TABS = ['All', 'Critical', 'Warning', 'Watch', 'Resolved'];
 
-export default function AlertCenterView({ alerts, onNavigate }) {
+export default function AlertCenterView({ 
+  alerts, 
+  onNavigate,
+  notificationSettings = {},
+  onUpdateNotificationSettings,
+  onTestNotification
+}) {
   const [tab, setTab] = useState('All');
   const [acked, setAcked] = useState(new Set());
+  const permStatus = getNotificationPermission();
 
   const filtered = alerts.filter(a => {
     if (tab === 'Resolved') return acked.has(a.id);
@@ -28,17 +36,52 @@ export default function AlertCenterView({ alerts, onNavigate }) {
     All: alerts.length,
   };
 
+  const handleRequestPerm = async () => {
+    const res = await requestNotificationPermission();
+    if (res === 'granted' && onUpdateNotificationSettings) {
+      onUpdateNotificationSettings({ ...notificationSettings, browserEnabled: true });
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
       {/* Header + tabs */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>
-            Alert center
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>
+              Alert center
+            </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>
+              Automated threshold dispatches from Supabase edge triggers
+            </div>
           </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-tertiary)' }}>
-            Automated threshold dispatches from Supabase edge triggers
+
+          {/* Quick Notification Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {permStatus !== 'granted' && (
+              <button className="btn btn-sm" onClick={handleRequestPerm} style={{ background: '#22d3ee', color: '#000', fontWeight: 600, fontSize: '11px' }}>
+                Enable Desktop Alerts
+              </button>
+            )}
+
+            {onUpdateNotificationSettings && (
+              <button 
+                className="btn btn-default btn-sm"
+                onClick={() => onUpdateNotificationSettings({ ...notificationSettings, audioEnabled: !notificationSettings.audioEnabled })}
+                title="Toggle Emergency Siren Audio"
+              >
+                {notificationSettings.audioEnabled ? <Volume2 size={13} color="var(--green)" /> : <VolumeX size={13} color="var(--text-tertiary)" />}
+                {notificationSettings.audioEnabled ? 'Siren Audio ON' : 'Audio Muted'}
+              </button>
+            )}
+
+            {onTestNotification && (
+              <button className="btn btn-primary btn-sm" onClick={onTestNotification} style={{ gap: '4px', fontSize: '11px' }}>
+                <Send size={12} /> Send Test Alert
+              </button>
+            )}
           </div>
         </div>
 

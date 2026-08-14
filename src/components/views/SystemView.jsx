@@ -1,6 +1,7 @@
 import React from 'react';
-import { Database, Server, Cpu, Lock, Sun, CloudRain, TrendingDown } from 'lucide-react';
+import { Database, Server, Cpu, Lock, Sun, CloudRain, TrendingDown, Bell, Volume2, VolumeX, Send } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { getNotificationPermission, requestNotificationPermission } from '../../services/notificationService';
 
 const SERVICES = [
   { name: 'PostgreSQL',    icon: Database, latency: '12ms', desc: 'Managed relational DB — locations, readings, alerts' },
@@ -34,8 +35,23 @@ const MODES = [
   },
 ];
 
-export default function SystemView({ simulationMode, setSimulationMode, processedLocations }) {
+export default function SystemView({ 
+  simulationMode, 
+  setSimulationMode, 
+  processedLocations,
+  notificationSettings = {},
+  onUpdateNotificationSettings,
+  onTestNotification
+}) {
   const totalReadings = processedLocations.reduce((a, l) => a + l.history.length, 0) * 12;
+  const permStatus = getNotificationPermission();
+
+  const handleRequestPerm = async () => {
+    const res = await requestNotificationPermission();
+    if (res === 'granted' && onUpdateNotificationSettings) {
+      onUpdateNotificationSettings({ ...notificationSettings, browserEnabled: true });
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -87,6 +103,85 @@ export default function SystemView({ simulationMode, setSimulationMode, processe
         </div>
       </div>
 
+      {/* Notification System Diagnostics & Settings */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>Emergency Notification System</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '1px' }}>
+              Real-time Web Notifications, Audio Synthesizer, & Floating Toasts
+            </div>
+          </div>
+          {onTestNotification && (
+            <button className="btn btn-primary btn-sm" onClick={onTestNotification} style={{ gap: '4px', fontSize: '11px' }}>
+              <Send size={12} /> Test Notification & Sound
+            </button>
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', padding: '16px', gap: '12px' }}>
+          {/* Desktop Notifications Status */}
+          <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-overlay)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Bell size={15} color="var(--accent)" />
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>Desktop Popups</span>
+              </div>
+              <span style={{
+                fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px',
+                background: permStatus === 'granted' ? 'var(--green-dim)' : 'var(--red-dim)',
+                color: permStatus === 'granted' ? 'var(--green)' : 'var(--red)'
+              }}>
+                {permStatus.toUpperCase()}
+              </span>
+            </div>
+            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '10px', lineHeight: 1.4 }}>
+              {permStatus === 'granted' ? 'Native OS notifications enabled for breach alerts.' : 'Click below to request browser permission.'}
+            </div>
+            {permStatus !== 'granted' ? (
+              <button className="btn btn-sm" onClick={handleRequestPerm} style={{ width: '100%', background: '#22d3ee', color: '#000', fontWeight: 600, fontSize: '11px' }}>
+                Grant Permission
+              </button>
+            ) : (
+              <button 
+                className="btn btn-default btn-sm" 
+                onClick={() => onUpdateNotificationSettings?.({ ...notificationSettings, browserEnabled: !notificationSettings.browserEnabled })}
+                style={{ width: '100%', fontSize: '11px' }}
+              >
+                {notificationSettings.browserEnabled ? 'Disable Desktop Popups' : 'Enable Desktop Popups'}
+              </button>
+            )}
+          </div>
+
+          {/* Web Audio Siren Synthesizer */}
+          <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-overlay)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {notificationSettings.audioEnabled ? <Volume2 size={15} color="var(--green)" /> : <VolumeX size={15} color="var(--text-tertiary)" />}
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>Audio Siren Synthesizer</span>
+              </div>
+              <span style={{
+                fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px',
+                background: notificationSettings.audioEnabled ? 'var(--green-dim)' : 'var(--bg-overlay)',
+                color: notificationSettings.audioEnabled ? 'var(--green)' : 'var(--text-tertiary)'
+              }}>
+                {notificationSettings.audioEnabled ? 'ACTIVE' : 'MUTED'}
+              </span>
+            </div>
+            <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginBottom: '10px', lineHeight: 1.4 }}>
+              Uses Web Audio API synthesis for zero-dependency siren tones.
+            </div>
+            <button 
+              className="btn btn-default btn-sm"
+              onClick={() => onUpdateNotificationSettings?.({ ...notificationSettings, audioEnabled: !notificationSettings.audioEnabled })}
+              style={{ width: '100%', fontSize: '11px' }}
+            >
+              {notificationSettings.audioEnabled ? 'Mute Audio Sirens' : 'Unmute Audio Sirens'}
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Metrics strip */}
       <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
@@ -120,7 +215,7 @@ export default function SystemView({ simulationMode, setSimulationMode, processe
             Trigger environmental scenarios to test real-time risk escalation
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0', padding: '16px', gap: '10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', padding: '16px', gap: '10px' }}>
           {MODES.map(mode => {
             const Icon = mode.icon;
             const active = simulationMode === mode.id;
@@ -165,3 +260,4 @@ export default function SystemView({ simulationMode, setSimulationMode, processe
     </div>
   );
 }
+
